@@ -1,0 +1,1188 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Check Before You Share — Data Literacy Game</title>
+  <style>
+    :root {
+      --bg: #f2f7fc;
+      --surface: #ffffff;
+      --surface-subtle: #f8fafd;
+      --border: #d5e0ee;
+      --navy: #0d2747;
+      --ink: #1c2b3d;
+      --muted: #4a5d75;
+      --blue: #1a56db;
+      --blue-hover: #1342ad;
+      --blue-tint: #ebf2ff;
+      --green-bg: #ecfdf3;
+      --green-border: #15803d;
+      --green-ink: #0f5328;
+      --red-bg: #fef2f2;
+      --red-border: #b91c1c;
+      --red-ink: #881313;
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+      --shadow: 0 4px 16px rgba(13, 39, 71, 0.07);
+      --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: var(--font);
+      font-size: 17px;
+      line-height: 1.55;
+      color: var(--ink);
+      background-color: var(--bg);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .app-wrapper {
+      width: 100%;
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 20px 16px 36px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .top-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 4px 2px;
+    }
+
+    .course-tag {
+      display: inline-block;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      color: var(--navy);
+      background-color: #e1ecf7;
+      padding: 5px 10px;
+      border-radius: 999px;
+    }
+
+    .dataset-tag {
+      font-size: 13px;
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    .card {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow);
+      padding: 28px 24px;
+    }
+
+    h1, h2, h3 {
+      color: var(--navy);
+      margin-top: 0;
+      line-height: 1.25;
+    }
+
+    .welcome-title {
+      font-size: clamp(26px, 5vw, 34px);
+      font-weight: 800;
+      margin-bottom: 8px;
+    }
+
+    .welcome-subtitle {
+      font-size: clamp(18px, 3.5vw, 22px);
+      font-weight: 600;
+      color: #1e4273;
+      margin-bottom: 18px;
+    }
+
+    .intro-lead {
+      font-size: 18px;
+      color: var(--ink);
+      background-color: var(--surface-subtle);
+      border-left: 4px solid var(--blue);
+      padding: 14px 16px;
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+      margin: 0 0 24px 0;
+    }
+
+    .meta-list {
+      list-style: none;
+      padding: 0;
+      margin: 0 0 28px 0;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 12px;
+    }
+
+    .meta-item {
+      background-color: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--navy);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .meta-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background-color: var(--blue);
+      flex-shrink: 0;
+    }
+
+    .btn {
+      font-family: inherit;
+      font-size: 17px;
+      font-weight: 700;
+      padding: 13px 24px;
+      border-radius: var(--radius-md);
+      border: 2px solid transparent;
+      cursor: pointer;
+      transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      min-height: 48px;
+    }
+
+    .btn:focus-visible,
+    .choice-btn:focus-visible {
+      outline: 3px solid var(--navy);
+      outline-offset: 2px;
+    }
+
+    .btn-primary {
+      background-color: var(--blue);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background-color: var(--blue-hover);
+    }
+
+    .btn-secondary {
+      background-color: #ffffff;
+      color: var(--blue);
+      border-color: var(--blue);
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background-color: var(--blue-tint);
+    }
+
+    .btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .btn-block-mobile {
+      width: 100%;
+    }
+
+    @media (min-width: 520px) {
+      .btn-block-mobile {
+        width: auto;
+        min-width: 190px;
+      }
+    }
+
+    /* Question Header & Progress */
+    .question-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+
+    .question-counter {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--navy);
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 10px;
+      background-color: #dde7f3;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 24px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background-color: var(--blue);
+      border-radius: 999px;
+      width: 12.5%;
+      transition: width 0.25s ease;
+    }
+
+    .question-text {
+      font-size: clamp(19px, 3.5vw, 22px);
+      font-weight: 700;
+      color: var(--navy);
+      margin-bottom: 20px;
+      line-height: 1.4;
+    }
+
+    /* Answer Buttons */
+    .choices-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 22px;
+    }
+
+    .choice-btn {
+      width: 100%;
+      text-align: left;
+      font-family: inherit;
+      font-size: 16px;
+      line-height: 1.45;
+      color: var(--ink);
+      background-color: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      cursor: pointer;
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .choice-btn:hover:not(:disabled) {
+      border-color: var(--blue);
+      background-color: var(--surface-subtle);
+    }
+
+    .choice-letter {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      background-color: #e8eef7;
+      color: var(--navy);
+      font-weight: 800;
+      font-size: 15px;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    .choice-content {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .choice-tag {
+      display: inline-block;
+      align-self: flex-start;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    /* Selected before submit */
+    .choice-btn.is-selected {
+      border-color: var(--blue);
+      background-color: var(--blue-tint);
+    }
+
+    .choice-btn.is-selected .choice-letter {
+      background-color: var(--blue);
+      color: #ffffff;
+    }
+
+    /* Highlight states after submit */
+    .choice-btn.is-correct {
+      border-color: var(--green-border);
+      background-color: var(--green-bg);
+      color: var(--green-ink);
+    }
+
+    .choice-btn.is-correct .choice-letter {
+      background-color: var(--green-border);
+      color: #ffffff;
+    }
+
+    .choice-btn.is-correct .choice-tag {
+      background-color: #bbf7d0;
+      color: var(--green-ink);
+    }
+
+    .choice-btn.is-incorrect-selected {
+      border-color: var(--red-border);
+      background-color: var(--red-bg);
+      color: var(--red-ink);
+    }
+
+    .choice-btn.is-incorrect-selected .choice-letter {
+      background-color: var(--red-border);
+      color: #ffffff;
+    }
+
+    .choice-btn.is-incorrect-selected .choice-tag {
+      background-color: #fecaca;
+      color: var(--red-ink);
+    }
+
+    .choice-btn:disabled {
+      cursor: default;
+    }
+
+    /* Validation & Feedback */
+    .validation-msg {
+      color: var(--red-ink);
+      background-color: var(--red-bg);
+      border: 1px solid var(--red-border);
+      border-radius: var(--radius-sm);
+      padding: 10px 14px;
+      font-size: 15px;
+      font-weight: 600;
+      margin-bottom: 16px;
+    }
+
+    .feedback-box {
+      border-radius: var(--radius-md);
+      padding: 18px 20px;
+      margin-bottom: 22px;
+      border: 2px solid transparent;
+    }
+
+    .feedback-box.feedback-correct {
+      background-color: var(--green-bg);
+      border-color: var(--green-border);
+      color: var(--green-ink);
+    }
+
+    .feedback-box.feedback-incorrect {
+      background-color: var(--red-bg);
+      border-color: var(--red-border);
+      color: var(--red-ink);
+    }
+
+    .feedback-status {
+      font-size: 18px;
+      font-weight: 800;
+      margin: 0 0 6px 0;
+    }
+
+    .feedback-text {
+      margin: 0;
+      font-size: 16px;
+      color: var(--ink);
+    }
+
+    .action-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+    }
+
+    /* Results Screen */
+    .score-banner {
+      background-color: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 24px 20px;
+      text-align: center;
+      margin-bottom: 24px;
+    }
+
+    .score-numbers {
+      font-size: clamp(30px, 6vw, 40px);
+      font-weight: 800;
+      color: var(--navy);
+      margin: 0 0 4px 0;
+    }
+
+    .score-percent {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--blue);
+      margin: 0 0 14px 0;
+    }
+
+    .score-message {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--ink);
+      margin: 0;
+    }
+
+    .five-checks-card {
+      background-color: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 20px;
+      margin-bottom: 24px;
+    }
+
+    .five-checks-title {
+      font-size: 19px;
+      margin-bottom: 12px;
+    }
+
+    .five-checks-list {
+      margin: 0;
+      padding-left: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .five-checks-list li {
+      font-size: 16px;
+      color: var(--ink);
+    }
+
+    .five-checks-list strong {
+      color: var(--navy);
+    }
+
+    /* Review Answers Section */
+    .review-section {
+      margin-top: 28px;
+      padding-top: 24px;
+      border-top: 2px solid var(--border);
+    }
+
+    .review-list {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .review-item {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 18px;
+      background-color: var(--surface-subtle);
+    }
+
+    .review-item-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .review-q-num {
+      font-size: 14px;
+      font-weight: 800;
+      text-transform: uppercase;
+      color: var(--navy);
+    }
+
+    .status-pill {
+      font-size: 13px;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 999px;
+    }
+
+    .status-pill.pill-correct {
+      background-color: var(--green-bg);
+      color: var(--green-ink);
+      border: 1px solid var(--green-border);
+    }
+
+    .status-pill.pill-incorrect {
+      background-color: var(--red-bg);
+      color: var(--red-ink);
+      border: 1px solid var(--red-border);
+    }
+
+    .review-q-text {
+      font-weight: 700;
+      color: var(--navy);
+      margin: 0 0 12px 0;
+      font-size: 17px;
+    }
+
+    .review-detail {
+      margin: 6px 0;
+      font-size: 15px;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+    }
+
+    .review-user-correct {
+      background-color: var(--green-bg);
+      border-left: 4px solid var(--green-border);
+      color: var(--green-ink);
+    }
+
+    .review-user-incorrect {
+      background-color: var(--red-bg);
+      border-left: 4px solid var(--red-border);
+      color: var(--red-ink);
+    }
+
+    .review-correct-ans {
+      background-color: #eef6ff;
+      border-left: 4px solid var(--blue);
+      color: var(--navy);
+    }
+
+    .review-feedback {
+      margin: 10px 0 0 0;
+      font-size: 15px;
+      color: var(--ink);
+      background-color: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+    }
+
+    /* Footer */
+    .game-footer {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 18px 20px;
+      font-size: 14px;
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .game-footer p {
+      margin: 0;
+    }
+
+    .game-footer strong {
+      color: var(--navy);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    @media (max-width: 420px) {
+      .card {
+        padding: 20px 16px;
+      }
+
+      .choice-btn {
+        padding: 12px;
+        gap: 10px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-wrapper">
+    <header class="top-banner">
+      <span class="course-tag">CCIT4109 Data Literacy</span>
+      <span class="dataset-tag">January to December 2025</span>
+    </header>
+
+    <main>
+      <!-- Screen 1: Welcome Screen -->
+      <section id="welcome-screen" class="card" aria-labelledby="welcome-heading">
+        <h1 id="welcome-heading" class="welcome-title">Check Before You Share</h1>
+        <p class="welcome-subtitle">Can You Spot a Misleading Transport Claim?</p>
+        <p class="intro-lead">
+          An accurate number can still create a misleading message when its unit, scope, status or limitation is missing.
+        </p>
+
+        <ul class="meta-list" aria-label="Activity overview">
+          <li class="meta-item"><span class="meta-dot" aria-hidden="true"></span>8 questions</li>
+          <li class="meta-item"><span class="meta-dot" aria-hidden="true"></span>Estimated time: 2–3 minutes</li>
+          <li class="meta-item"><span class="meta-dot" aria-hidden="true"></span>No personal information required</li>
+        </ul>
+
+        <div class="action-row">
+          <button type="button" id="start-btn" class="btn btn-primary btn-block-mobile">Start Game</button>
+        </div>
+      </section>
+
+      <!-- Screen 2: Question Screen -->
+      <section id="question-screen" class="card hidden" aria-labelledby="question-number">
+        <div class="question-meta">
+          <span id="question-number" class="question-counter">Question 1 of 8</span>
+        </div>
+        <div
+          id="progress-bar"
+          class="progress-track"
+          role="progressbar"
+          aria-label="Question progress"
+          aria-valuemin="1"
+          aria-valuemax="8"
+          aria-valuenow="1"
+        >
+          <div id="progress-fill" class="progress-fill"></div>
+        </div>
+
+        <h2 id="question-text" class="question-text"></h2>
+
+        <div id="choices-container" class="choices-list" role="group" aria-labelledby="question-text"></div>
+
+        <!-- Live region for validation and answer feedback -->
+        <div id="live-region" aria-live="polite" aria-atomic="true">
+          <div id="validation-msg" class="validation-msg hidden">
+            Please select an answer (A, B, C or D) before submitting.
+          </div>
+
+          <div id="feedback-box" class="feedback-box hidden">
+            <p id="feedback-status" class="feedback-status"></p>
+            <p id="feedback-text" class="feedback-text"></p>
+          </div>
+        </div>
+
+        <div class="action-row">
+          <button type="button" id="submit-btn" class="btn btn-primary btn-block-mobile">Submit Answer</button>
+          <button type="button" id="next-btn" class="btn btn-primary btn-block-mobile hidden">Next Question</button>
+        </div>
+      </section>
+
+      <!-- Screen 3: Results Screen -->
+      <section id="results-screen" class="card hidden" aria-labelledby="results-heading">
+        <h2 id="results-heading" class="welcome-title">Your Results</h2>
+
+        <div class="score-banner">
+          <p id="score-fraction" class="score-numbers"></p>
+          <p id="score-percentage" class="score-percent"></p>
+          <p id="score-message" class="score-message"></p>
+        </div>
+
+        <div class="five-checks-card">
+          <h3 class="five-checks-title">Five Checks Before Sharing a Chart</h3>
+          <ol class="five-checks-list">
+            <li><strong>Unit:</strong> Check that values represent thousand average daily passenger journeys (journey counts, not unique passengers).</li>
+            <li><strong>Time period:</strong> Verify the exact period covered (January to December 2025).</li>
+            <li><strong>Data status:</strong> Check footnotes for provisional or estimated data (Public Light Bus figures are provisional and include estimated Red Minibus patronage).</li>
+            <li><strong>Coverage:</strong> Confirm which modes and services are included or excluded (five selected modes only; MTR Bus refers to Northwest New Territories services; Ferry figures exclude Kaitos).</li>
+            <li><strong>AI claim:</strong> Watch out for unsupported AI-generated explanations or causal claims about quality, efficiency, accessibility or satisfaction.</li>
+          </ol>
+        </div>
+
+        <div class="action-row">
+          <button type="button" id="play-again-btn" class="btn btn-primary btn-block-mobile">Play Again</button>
+          <button type="button" id="review-btn" class="btn btn-secondary btn-block-mobile" aria-expanded="false" aria-controls="review-section">Review Answers</button>
+        </div>
+
+        <div id="review-section" class="review-section hidden">
+          <h3>Answer Review</h3>
+          <div id="review-list" class="review-list"></div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Footer shown on Welcome Screen and Results Screen -->
+    <footer id="shared-footer" class="game-footer">
+      <p><strong>Source:</strong> Hong Kong Transport Department, Monthly Traffic and Transport Digest, Table 2.1S.</p>
+      <p><strong>Note:</strong> Group calculations are based on five selected transport modes.</p>
+      <p><strong>Privacy:</strong> This activity does not ask participants to provide names, student IDs or email addresses.</p>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      // Approved questions array (editable in one place; Option A is always the correct answer before randomization)
+      var QUESTIONS = [
+        {
+          id: 1,
+          question: "A viral post says that about 10.86 million different people use Hong Kong public transport every day because the five-mode dataset contains 10,860.1 thousand passenger journeys. Why is this misleading?",
+          choices: [
+            { originalLetter: "A", text: "Passenger journeys are journey counts, not unique-person counts; one traveller may contribute more than one journey.", isCorrect: true },
+            { originalLetter: "B", text: "The dataset includes only journeys paid in cash.", isCorrect: false },
+            { originalLetter: "C", text: "10,860.1 thousand equals 1.086 million journeys.", isCorrect: false },
+            { originalLetter: "D", text: "Hong Kong has fewer than 1.086 million commuters.", isCorrect: false }
+          ],
+          feedback: "The value counts journeys, not different people. It is also a group calculation based on five selected modes rather than every Hong Kong public transport service."
+        },
+        {
+          id: 2,
+          question: "Across the five selected modes, what does 10,860.1 represent?",
+          choices: [
+            { originalLetter: "A", text: "The combined mean of 10,860.1 thousand average daily passenger journeys among the five selected modes.", isCorrect: true },
+            { originalLetter: "B", text: "10,860.1 unique passengers per day across Hong Kong.", isCorrect: false },
+            { originalLetter: "C", text: "The total number of journeys recorded in December 2025 only.", isCorrect: false },
+            { originalLetter: "D", text: "The official total for every Hong Kong public transport service.", isCorrect: false }
+          ],
+          feedback: "The value is the sum of the five modes’ 12-month means. It is not a unique-person count and does not cover every transport service."
+        },
+        {
+          id: 3,
+          question: "Which two selected modes recorded the highest 12-month mean passenger-journey volumes?",
+          choices: [
+            { originalLetter: "A", text: "Railways and Franchised Buses.", isCorrect: true },
+            { originalLetter: "B", text: "Railways and Public Light Buses.", isCorrect: false },
+            { originalLetter: "C", text: "Franchised Buses and MTR Buses.", isCorrect: false },
+            { originalLetter: "D", text: "Public Light Buses and Ferries.", isCorrect: false }
+          ],
+          feedback: "Railways recorded 5,343.3 and Franchised Buses recorded 3,751.4 thousand average daily passenger journeys. Passenger volume does not directly measure service quality."
+        },
+        {
+          id: 4,
+          question: "What was the 12-month mean for Ferries, and approximately what share did it represent among the five selected modes?",
+          choices: [
+            { originalLetter: "A", text: "106.6 thousand; approximately 1.0%.", isCorrect: true },
+            { originalLetter: "B", text: "160.7 thousand; approximately 1.5%.", isCorrect: false },
+            { originalLetter: "C", text: "1,498.1 thousand; approximately 13.8%.", isCorrect: false },
+            { originalLetter: "D", text: "3,751.4 thousand; approximately 34.5%.", isCorrect: false }
+          ],
+          feedback: "Ferries recorded a 12-month mean of 106.6 thousand. The percentage is a group-calculated share among five selected modes, not a Hong Kong market share."
+        },
+        {
+          id: 5,
+          question: "Which statement correctly describes the service coverage in this dataset?",
+          choices: [
+            { originalLetter: "A", text: "The MTR Bus category refers to Northwest New Territories services, while Ferry figures exclude Kaitos.", isCorrect: true },
+            { originalLetter: "B", text: "MTR Buses cover all 18 districts, while Ferries include high-speed rail journeys.", isCorrect: false },
+            { originalLetter: "C", text: "Ferry figures include Kaitos, while MTR Buses exclude New Territories services.", isCorrect: false },
+            { originalLetter: "D", text: "The dataset covers only morning journeys in Kowloon.", isCorrect: false }
+          ],
+          feedback: "The official table uses a specific MTR Bus category for Northwest New Territories services, and the Ferry figures exclude Kaitos."
+        },
+        {
+          id: 6,
+          question: "Why are the Public Light Bus figures described as provisional?",
+          choices: [
+            { originalLetter: "A", text: "The official figures are marked provisional, and the Public Light Bus subtotal includes estimated Red Minibus patronage.", isCorrect: true },
+            { originalLetter: "B", text: "Public Light Buses carried zero passengers on weekends.", isCorrect: false },
+            { originalLetter: "C", text: "The figures are final and contain no estimates.", isCorrect: false },
+            { originalLetter: "D", text: "Public Light Buses are excluded from the dataset.", isCorrect: false }
+          ],
+          feedback: "The provisional status and estimated Red Minibus component must be disclosed so readers understand the uncertainty in the figures."
+        },
+        {
+          id: 7,
+          question: "Which sentence uses descriptive, non-causal wording?",
+          choices: [
+            { originalLetter: "A", text: "Among the five selected modes, Railways accounted for approximately 49.2% of their combined mean.", isCorrect: true },
+            { originalLetter: "B", text: "Railways accounted for 49.2% because commuters always prefer trains.", isCorrect: false },
+            { originalLetter: "C", text: "Ferries had a smaller share because passengers dislike ferry terminals.", isCorrect: false },
+            { originalLetter: "D", text: "Franchised Buses reached 34.5% because minibus routes were suspended.", isCorrect: false }
+          ],
+          feedback: "Option A reports a calculated pattern without inventing a cause. The other options introduce unsupported explanations."
+        },
+        {
+          id: 8,
+          question: "What is the main purpose of the “Check Before You Share” activity?",
+          choices: [
+            { originalLetter: "A", text: "To promote accurate sharing by checking units, time period, data status, coverage and unsupported AI or causal claims.", isCorrect: true },
+            { originalLetter: "B", text: "To round all values to the nearest ten million.", isCorrect: false },
+            { originalLetter: "C", text: "To replace official statistics with personal guesses.", isCorrect: false },
+            { originalLetter: "D", text: "To collect student names and IDs before showing the chart.", isCorrect: false }
+          ],
+          feedback: "The activity teaches readers to verify the meaning and limits of a statistic before reposting or citing it."
+        }
+      ];
+
+      var LETTERS = ["A", "B", "C", "D"];
+
+      // In-memory game state only (no cookies, localStorage, or network calls)
+      var currentQuestionIndex = 0;
+      var score = 0;
+      var selectedChoiceIndex = null;
+      var hasSubmittedCurrent = false;
+      var activeQuestions = [];
+      var userResponses = [];
+
+      // DOM elements
+      var welcomeScreen = document.getElementById("welcome-screen");
+      var questionScreen = document.getElementById("question-screen");
+      var resultsScreen = document.getElementById("results-screen");
+      var sharedFooter = document.getElementById("shared-footer");
+
+      var startBtn = document.getElementById("start-btn");
+      var questionNumberEl = document.getElementById("question-number");
+      var progressBarEl = document.getElementById("progress-bar");
+      var progressFillEl = document.getElementById("progress-fill");
+      var questionTextEl = document.getElementById("question-text");
+      var choicesContainer = document.getElementById("choices-container");
+      var validationMsgEl = document.getElementById("validation-msg");
+      var feedbackBoxEl = document.getElementById("feedback-box");
+      var feedbackStatusEl = document.getElementById("feedback-status");
+      var feedbackTextEl = document.getElementById("feedback-text");
+      var submitBtn = document.getElementById("submit-btn");
+      var nextBtn = document.getElementById("next-btn");
+
+      var scoreFractionEl = document.getElementById("score-fraction");
+      var scorePercentageEl = document.getElementById("score-percentage");
+      var scoreMessageEl = document.getElementById("score-message");
+      var playAgainBtn = document.getElementById("play-again-btn");
+      var reviewBtn = document.getElementById("review-btn");
+      var reviewSectionEl = document.getElementById("review-section");
+      var reviewListEl = document.getElementById("review-list");
+
+      function shuffleChoices(choicesArray) {
+        var copy = choicesArray.map(function (item) {
+          return {
+            originalLetter: item.originalLetter,
+            text: item.text,
+            isCorrect: item.isCorrect
+          };
+        });
+        for (var i = copy.length - 1; i > 0; i--) {
+          var j = Math.floor(Math.random() * (i + 1));
+          var temp = copy[i];
+          copy[i] = copy[j];
+          copy[j] = temp;
+        }
+        return copy.map(function (choice, idx) {
+          return {
+            displayLetter: LETTERS[idx],
+            text: choice.text,
+            isCorrect: choice.isCorrect
+          };
+        });
+      }
+
+      function prepareNewSession() {
+        currentQuestionIndex = 0;
+        score = 0;
+        selectedChoiceIndex = null;
+        hasSubmittedCurrent = false;
+        userResponses = [];
+        // Keep exact question order (1 to 8), randomize only answer choices
+        activeQuestions = QUESTIONS.map(function (q) {
+          return {
+            id: q.id,
+            question: q.question,
+            shuffledChoices: shuffleChoices(q.choices),
+            feedback: q.feedback
+          };
+        });
+      }
+
+      function showScreen(screenName) {
+        welcomeScreen.classList.add("hidden");
+        questionScreen.classList.add("hidden");
+        resultsScreen.classList.add("hidden");
+
+        if (screenName === "welcome") {
+          welcomeScreen.classList.remove("hidden");
+          sharedFooter.classList.remove("hidden");
+        } else if (screenName === "question") {
+          questionScreen.classList.remove("hidden");
+          sharedFooter.classList.add("hidden");
+        } else if (screenName === "results") {
+          resultsScreen.classList.remove("hidden");
+          sharedFooter.classList.remove("hidden");
+        }
+      }
+
+      function renderCurrentQuestion() {
+        var q = activeQuestions[currentQuestionIndex];
+        var qNumber = currentQuestionIndex + 1;
+        var total = activeQuestions.length;
+
+        selectedChoiceIndex = null;
+        hasSubmittedCurrent = false;
+
+        questionNumberEl.textContent = "Question " + qNumber + " of " + total;
+        progressBarEl.setAttribute("aria-valuenow", String(qNumber));
+        progressFillEl.style.width = ((qNumber / total) * 100) + "%";
+        questionTextEl.textContent = q.question;
+
+        validationMsgEl.classList.add("hidden");
+        feedbackBoxEl.classList.add("hidden");
+        feedbackBoxEl.classList.remove("feedback-correct", "feedback-incorrect");
+        feedbackStatusEl.textContent = "";
+        feedbackTextEl.textContent = "";
+
+        submitBtn.disabled = false;
+        submitBtn.classList.remove("hidden");
+        nextBtn.classList.add("hidden");
+
+        choicesContainer.innerHTML = "";
+
+        q.shuffledChoices.forEach(function (choice, index) {
+          var btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "choice-btn";
+          btn.setAttribute("aria-pressed", "false");
+          btn.dataset.index = String(index);
+
+          var letterSpan = document.createElement("span");
+          letterSpan.className = "choice-letter";
+          letterSpan.textContent = choice.displayLetter;
+
+          var contentDiv = document.createElement("div");
+          contentDiv.className = "choice-content";
+
+          var textSpan = document.createElement("span");
+          textSpan.className = "choice-text";
+          textSpan.textContent = choice.text;
+
+          contentDiv.appendChild(textSpan);
+          btn.appendChild(letterSpan);
+          btn.appendChild(contentDiv);
+
+          btn.addEventListener("click", function () {
+            handleSelectChoice(index);
+          });
+
+          choicesContainer.appendChild(btn);
+        });
+      }
+
+      function handleSelectChoice(index) {
+        if (hasSubmittedCurrent) {
+          return;
+        }
+        selectedChoiceIndex = index;
+        validationMsgEl.classList.add("hidden");
+
+        var buttons = choicesContainer.querySelectorAll(".choice-btn");
+        buttons.forEach(function (btn, btnIdx) {
+          if (btnIdx === index) {
+            btn.classList.add("is-selected");
+            btn.setAttribute("aria-pressed", "true");
+          } else {
+            btn.classList.remove("is-selected");
+            btn.setAttribute("aria-pressed", "false");
+          }
+        });
+      }
+
+      function appendChoiceTag(btnElement, labelText) {
+        var contentDiv = btnElement.querySelector(".choice-content");
+        if (!contentDiv) {
+          return;
+        }
+        var tag = document.createElement("span");
+        tag.className = "choice-tag";
+        tag.textContent = labelText;
+        contentDiv.appendChild(tag);
+      }
+
+      function handleSubmitAnswer() {
+        if (hasSubmittedCurrent) {
+          return;
+        }
+        if (selectedChoiceIndex === null) {
+          validationMsgEl.classList.remove("hidden");
+          return;
+        }
+
+        hasSubmittedCurrent = true;
+        submitBtn.disabled = true;
+        submitBtn.classList.add("hidden");
+        validationMsgEl.classList.add("hidden");
+
+        var q = activeQuestions[currentQuestionIndex];
+        var chosenOption = q.shuffledChoices[selectedChoiceIndex];
+        var isCorrect = chosenOption.isCorrect;
+
+        if (isCorrect) {
+          score += 1;
+        }
+
+        var correctOption = null;
+        var buttons = choicesContainer.querySelectorAll(".choice-btn");
+
+        buttons.forEach(function (btn, idx) {
+          btn.disabled = true;
+          btn.classList.remove("is-selected");
+          var option = q.shuffledChoices[idx];
+
+          if (option.isCorrect) {
+            correctOption = option;
+            btn.classList.add("is-correct");
+            if (idx === selectedChoiceIndex) {
+              appendChoiceTag(btn, "Your answer · Correct answer");
+            } else {
+              appendChoiceTag(btn, "Correct answer");
+            }
+          } else if (idx === selectedChoiceIndex) {
+            btn.classList.add("is-incorrect-selected");
+            appendChoiceTag(btn, "Your answer");
+          }
+        });
+
+        userResponses.push({
+          questionNumber: currentQuestionIndex + 1,
+          questionText: q.question,
+          playerAnswer: chosenOption.displayLetter + ". " + chosenOption.text,
+          correctAnswer: correctOption.displayLetter + ". " + correctOption.text,
+          isCorrect: isCorrect,
+          feedback: q.feedback
+        });
+
+        feedbackBoxEl.classList.remove("hidden", "feedback-correct", "feedback-incorrect");
+        if (isCorrect) {
+          feedbackBoxEl.classList.add("feedback-correct");
+          feedbackStatusEl.textContent = "Correct!";
+        } else {
+          feedbackBoxEl.classList.add("feedback-incorrect");
+          feedbackStatusEl.textContent = "Incorrect — Correct answer: " + correctOption.displayLetter;
+        }
+        feedbackTextEl.textContent = q.feedback;
+
+        nextBtn.classList.remove("hidden");
+        nextBtn.focus();
+      }
+
+      function handleNextQuestion() {
+        if (!hasSubmittedCurrent) {
+          return;
+        }
+        if (currentQuestionIndex < activeQuestions.length - 1) {
+          currentQuestionIndex += 1;
+          renderCurrentQuestion();
+          questionNumberEl.focus();
+        } else {
+          renderResultsScreen();
+          showScreen("results");
+        }
+      }
+
+      function getScoreMessage(finalScore) {
+        if (finalScore >= 7) {
+          return "Strong Data Eye! You carefully checked the unit, scope, status and claim.";
+        }
+        if (finalScore >= 5) {
+          return "Good Work! Remember to read the footnotes and check the dataset scope.";
+        }
+        return "Keep Checking! Review the five checks before sharing a chart.";
+      }
+
+      function formatPercentage(correctCount, totalCount) {
+        var raw = (correctCount / totalCount) * 100;
+        return Number.isInteger(raw) ? raw + "%" : raw.toFixed(1) + "%";
+      }
+
+      function renderResultsScreen() {
+        var total = activeQuestions.length;
+        scoreFractionEl.textContent = score + " out of " + total + " Correct";
+        scorePercentageEl.textContent = "Percentage Score: " + formatPercentage(score, total);
+        scoreMessageEl.textContent = getScoreMessage(score);
+
+        // Reset review panel visibility until clicked
+        reviewSectionEl.classList.add("hidden");
+        reviewBtn.setAttribute("aria-expanded", "false");
+        reviewBtn.textContent = "Review Answers";
+        buildReviewList();
+      }
+
+      function buildReviewList() {
+        reviewListEl.innerHTML = "";
+        userResponses.forEach(function (item) {
+          var card = document.createElement("article");
+          card.className = "review-item";
+
+          var header = document.createElement("div");
+          header.className = "review-item-header";
+
+          var numSpan = document.createElement("span");
+          numSpan.className = "review-q-num";
+          numSpan.textContent = "Question " + item.questionNumber + " of " + activeQuestions.length;
+
+          var statusPill = document.createElement("span");
+          statusPill.className = "status-pill " + (item.isCorrect ? "pill-correct" : "pill-incorrect");
+          statusPill.textContent = item.isCorrect ? "Correct" : "Incorrect";
+
+          header.appendChild(numSpan);
+          header.appendChild(statusPill);
+
+          var qText = document.createElement("p");
+          qText.className = "review-q-text";
+          qText.textContent = item.questionText;
+
+          var userAns = document.createElement("p");
+          userAns.className = "review-detail " + (item.isCorrect ? "review-user-correct" : "review-user-incorrect");
+          var userStrong = document.createElement("strong");
+          userStrong.textContent = "Your answer: ";
+          userAns.appendChild(userStrong);
+          userAns.appendChild(document.createTextNode(item.playerAnswer));
+
+          var correctAns = document.createElement("p");
+          correctAns.className = "review-detail review-correct-ans";
+          var correctStrong = document.createElement("strong");
+          correctStrong.textContent = "Correct answer: ";
+          correctAns.appendChild(correctStrong);
+          correctAns.appendChild(document.createTextNode(item.correctAnswer));
+
+          var feedbackP = document.createElement("p");
+          feedbackP.className = "review-feedback";
+          var fbStrong = document.createElement("strong");
+          fbStrong.textContent = "Educational feedback: ";
+          feedbackP.appendChild(fbStrong);
+          feedbackP.appendChild(document.createTextNode(item.feedback));
+
+          card.appendChild(header);
+          card.appendChild(qText);
+          card.appendChild(userAns);
+          card.appendChild(correctAns);
+          card.appendChild(feedbackP);
+
+          reviewListEl.appendChild(card);
+        });
+      }
+
+      function toggleReviewAnswers() {
+        var isHidden = reviewSectionEl.classList.contains("hidden");
+        if (isHidden) {
+          reviewSectionEl.classList.remove("hidden");
+          reviewBtn.setAttribute("aria-expanded", "true");
+          reviewSectionEl.scrollIntoView({ behavior: "smooth", block: "start" });
+        } else {
+          reviewSectionEl.classList.add("hidden");
+          reviewBtn.setAttribute("aria-expanded", "false");
+        }
+      }
+
+      // Event listeners
+      startBtn.addEventListener("click", function () {
+        prepareNewSession();
+        renderCurrentQuestion();
+        showScreen("question");
+      });
+
+      submitBtn.addEventListener("click", handleSubmitAnswer);
+
+      nextBtn.addEventListener("click", handleNextQuestion);
+
+      playAgainBtn.addEventListener("click", function () {
+        prepareNewSession();
+        renderCurrentQuestion();
+        showScreen("question");
+        window.scrollTo(0, 0);
+      });
+
+      reviewBtn.addEventListener("click", toggleReviewAnswers);
+    })();
+  </script>
+</body>
+</html>
